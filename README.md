@@ -352,6 +352,11 @@ npx @geosynk/vertigis-web-sdk create my-app --skills
 
 ---
 
+## Releases
+
+Each `feat:` or `fix:` commit on `main` publishes a new version to npm. The CI/CD workflow signs in to npm with
+trusted publishing (OIDC), so the repository stores no npm token.
+
 ## Upstream Synchronization
 
 This fork tracks official updates from `https://github.com/vertigis/vertigis-web-sdk.git`. Because enterprise templates are maintained in the isolated `template-custom/` overlay directory, upstream merges execute cleanly without merge conflicts:
