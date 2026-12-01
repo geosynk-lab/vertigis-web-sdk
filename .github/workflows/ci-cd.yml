@@ -48,6 +48,8 @@ jobs:
             issues: write
             pull-requests: write
             packages: write
+            # npm trusted publishing (OIDC): npm accepts this job's GitHub token instead of an NPM_TOKEN.
+            id-token: write
         steps:
             - uses: actions/checkout@v5
               with:
@@ -61,12 +63,11 @@ jobs:
                   node-version: 22.x
 
             # Do not run "npm install" here. The project pins conventional-changelog-conventionalcommits 7,
-            # which semantic-release 24 cannot use. Without node_modules, it uses the version 8 below.
+            # which semantic-release 25 cannot use. Without node_modules, it uses the version 8 below.
             - name: Release to npm
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-              run: npx --yes -p semantic-release@24 -p conventional-changelog-conventionalcommits@8 semantic-release
+              run: npx --yes -p semantic-release@25 -p conventional-changelog-conventionalcommits@8 semantic-release
 
             # A GitHub Release made with GITHUB_TOKEN does not start other workflows.
             # Thus, publish to GitHub Packages in this job.
