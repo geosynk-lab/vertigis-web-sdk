@@ -16,6 +16,14 @@
 
 ### Fixed
 
+-   Make `npm install` keep `node_modules/.bin/vertigis-web-sdk` in new projects. Before, `create` added the link
+    `@geosynk/vertigis-web-sdk` to `@vertigis/web-sdk`. The next `npm install` removed this link as extraneous, and it
+    also removed the shared `vertigis-web-sdk` bin. Then `npm run build` failed with `vertigis-web-sdk: not found`.
+-   Make the `.gitignore` of new projects ignore `certs/*.pem`, `certs/*.key`, `certs/*.pfx`, `certs/*.crt`, `.env*`,
+    `src/auth/portalConfig.json`, and `.tgrep/`. Before, `git add -A` added the private key `certs/key.pem`.
+-   Add `src/auth/portalConfig.example.json` and `scripts/ensure-portal-config.js` to new projects. Before `npm start`
+    and `npm run build`, the script makes `src/auth/portalConfig.json` from the example if it is missing. Thus a fresh
+    clone builds, although `portalConfig.json` is not committed.
 -   Make the dev server of new projects use `certs/cert.pem` and `certs/key.pem`. Before, `webpack-dev-server` made its
     own certificate for `localhost` only, so `https://localtest.me:3001` showed `NET::ERR_CERT_COMMON_NAME_INVALID`. To
     remove the browser warning, add `certs/cert.pem` to the trusted root certificates of the OS once. On Windows:

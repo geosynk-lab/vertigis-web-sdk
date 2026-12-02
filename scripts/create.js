@@ -104,6 +104,34 @@ if (fs.existsSync(customTemplateDir)) {
     // The overlay's src/index.ts replaces the base registration, leaving the upstream sample orphaned.
     fs.rmSync(path.join(targetPath, "src/components/PointsOfInterest"), { recursive: true, force: true });
 
+    // Do not commit the development certificate key or local configuration. The base template ignores only
+    // build/ and node_modules/, but certs/generate-cert.sh writes certs/key.pem into the project.
+    const gitignoreFile = path.join(targetPath, ".gitignore");
+    const enterpriseIgnores = [
+        "",
+        "# Development certificates and keys (made by certs/generate-cert.sh or .bat)",
+        "certs/*.pem",
+        "certs/*.key",
+        "certs/*.pfx",
+        "certs/*.crt",
+        "",
+        "# Local configuration (npm run auth:portal writes src/auth/portalConfig.json)",
+        ".env*",
+        "src/auth/portalConfig.json",
+        "",
+        "# Fast exact index",
+        ".tgrep/",
+        "",
+    ].join("\n");
+    try {
+        const current = fs.existsSync(gitignoreFile) ? fs.readFileSync(gitignoreFile, "utf-8") : "";
+        if (!current.includes("certs/*.pem")) {
+            fs.writeFileSync(gitignoreFile, current.replace(/\n*$/, "\n") + enterpriseIgnores, "utf-8");
+        }
+    } catch {
+        // Ignore .gitignore update failure
+    }
+
     // Ensure shell scripts are executable on POSIX systems
     if (process.platform !== "win32") {
         const executables = [
@@ -179,6 +207,10 @@ if (fs.existsSync(pkgPath)) {
         pkg.scripts["cert:gen"] = "bash ./certs/generate-cert.sh";
         pkg.scripts["verify:styles"] = "python3 scripts/verify_zero_cosmetic_sx.py";
         pkg.scripts["auth:portal"] = "node ./scripts/configure-portal.js";
+        // src/auth/portalConfig.json is not committed. Make it from the example before start and build, so a
+        // fresh clone builds (src/auth/index.ts imports it).
+        pkg.scripts["prestart"] = "node ./scripts/ensure-portal-config.js";
+        pkg.scripts["prebuild"] = "node ./scripts/ensure-portal-config.js";
         pkg.scripts["start:remote"] = "bash ./start.sh remote";
         pkg.scripts["skill:add"] =
             "npx --yes skills add geosynk-lab/vertigis-sdk-skills --skill vertigis-web-sdk-skill -y";
@@ -299,18 +331,11 @@ if (fs.existsSync(geosynkSdk) && !fs.existsSync(vertigisSdk)) {
     } catch (e) {
         console.warn("[WARN] Could not link @vertigis/web-sdk:", e);
     }
-} else if (fs.existsSync(vertigisSdk) && !fs.existsSync(geosynkSdk)) {
-    try {
-        const geosynkScope = path.join(nodeModulesDir, "@geosynk");
-        if (!fs.existsSync(geosynkScope)) {
-            fs.mkdirSync(geosynkScope, { recursive: true });
-        }
-        fs.symlinkSync(vertigisSdk, geosynkSdk, "junction");
-        console.log("[ENTERPRISE] Linked @geosynk/vertigis-web-sdk -> @vertigis/web-sdk");
-    } catch (e) {
-        console.warn("[WARN] Could not link @geosynk/vertigis-web-sdk:", e);
-    }
 }
+// Do not add the reverse link (@geosynk/vertigis-web-sdk -> @vertigis/web-sdk) when @vertigis/web-sdk is installed.
+// package.json does not list @geosynk/vertigis-web-sdk, so the next "npm install" removes the link as extraneous.
+// The link has the same "vertigis-web-sdk" bin, so npm also removes node_modules/.bin/vertigis-web-sdk, and
+// "npm run build" then fails with "vertigis-web-sdk: not found". webpack.config.js uses @vertigis/web-sdk first.
 
 const runCmd = packageManager === "pnpm" ? "pnpm" : "npm";
 console.log("\n================================================================================");
