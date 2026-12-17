@@ -10,13 +10,15 @@ Runs the project in development mode. Open [http://localhost:3001](http://localh
 
 The page will automatically reload if you make changes to the code. You will see build errors and warnings in the console.
 
+To run several copies side by side, use `./start.sh` (`start.bat` on Windows). It uses port 3001, or the first free port from 3000 up if 3001 is taken, and shows the URL. To use a specific port, set `PORT`: `PORT=3101 ./start.sh`.
+
 #### Command Line Arguments
 
 The `start` script supports the following optional arguments that are passed along to [webpack-dev-server](https://github.com/webpack/webpack-dev-server/tree/main?tab=readme-ov-file).
 
 -   `--allowed-hosts` - Default is `all`. [[docs](https://github.com/webpack/webpack-dev-server/blob/main/DOCUMENTATION-v4.md#devserverallowedhosts)]
 -   `--host` - Default is `localhost`. [[docs](https://github.com/webpack/webpack-dev-server/blob/main/DOCUMENTATION-v4.md#devserverhost)]
--   `--port` - Default is `3001`. [[docs](https://github.com/webpack/webpack-dev-server/blob/main/DOCUMENTATION-v4.md#devserverport)]
+-   `--port` - Has no effect here, because `webpack.config.js` sets the port. Set the `PORT` environment variable instead (default `3001`). [[docs](https://github.com/webpack/webpack-dev-server/blob/main/DOCUMENTATION-v4.md#devserverport)]
 -   `--type` - Server type. Default is `http` for localhost and `https` for all other endpoints. [[docs](https://github.com/webpack/webpack-dev-server/blob/main/DOCUMENTATION-v4.md#devserverserver)]
 -   `--key` - Provide a private key in PEM format. [[docs](https://developers.vertigisstudio.com/docs/workflow/sdk-web-overview/#configuring-a-https-certificate)]
 -   `--cert` - Provide a certificate chain in PEM format. [[docs](https://developers.vertigisstudio.com/docs/workflow/sdk-web-overview/#configuring-a-https-certificate)]

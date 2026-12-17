@@ -46,7 +46,7 @@ Every project scaffolded from this repository includes:
    - Automatically executed on project creation or during first startup.
 
 5. **Cross-Platform Startup & Build Scripts**:
-   - `start.sh` / `start.bat`: Checks and kills stale processes on ports 3001 and 3000, verifies SSL certificates, and launches the development server. `remote` mode keeps the checkout in sync with `origin/<branch>` while the server runs.
+   - `start.sh` / `start.bat`: Finds a free port (or uses `PORT`), verifies SSL certificates, and launches the development server. `remote` mode keeps the checkout in sync with `origin/<branch>` while the server runs.
    - `build.sh` / `build.bat`: Compiles and validates production bundles into `build/`. `upload-gc [public-url]` also uploads the bundle to Google Cloud Storage.
    - `project.config`: One commented file for all script values (build name, upload URL, remote sync, portal authentication). See [Project Configuration](#project-configuration-projectconfig).
 
@@ -139,7 +139,7 @@ my-web-library/
 │   └── verify_zero_cosmetic_sx.py ← Style audit (npm run verify:styles)
 ├── AGENTS.md                 ← AI assistant development directives
 ├── project.config            ← Values for the scripts (build, upload, remote sync, portal auth)
-├── start.sh / start.bat      ← Port killer + SSL check + dev server runner (+ remote mode)
+├── start.sh / start.bat      ← Port selection + SSL check + dev server runner (+ remote mode)
 ├── build.sh / build.bat      ← Production compilation script (+ upload-gc)
 ├── package.json              ← Includes @mui/material, @emotion/react, and @emotion/styled
 └── webpack.config.js
@@ -149,9 +149,9 @@ my-web-library/
 
 ## Available Scripts (in Scaffolded Project)
 
-- **`./start.sh` (or `start.bat`)**: Kills stale processes on ports 3001 and 3000, generates SSL certificates if missing, and runs `npm start`.
+- **`./start.sh` (or `start.bat`)**: Generates SSL certificates if missing and runs `npm start`. It uses port 3001, or the first free port from 3000 up if 3001 is taken, and shows the URL. To use a specific port, set `PORT`: `PORT=3101 ./start.sh` (Windows: `set PORT=3101`, then `start.bat`). If that port is taken, the script stops with an error. It never stops other servers, so you can run several copies side by side. ArcGIS sign-in works only on origins that are registered in the portal, such as `https://localtest.me:3001`.
 - **`./start.sh remote [branch] [seconds]`** (or `start.bat remote [branch]`, or `npm run start:remote`): Pulls `origin/<branch>` first, then fetches it again each 5 seconds (default, `REMOTE_INTERVAL`) while the dev server runs. Fast-forward only: local commits and uncommitted changes are never overwritten. When `package.json` or a lockfile changes, it tells you to run `npm install`.
-- **`npm start`**: Runs the project in development mode with hot reloading.
+- **`npm start`**: Runs the project in development mode with hot reloading on port 3001, or on `PORT` if it is set.
 - **`npm run auth:portal`**: Interactive wizard to configure ArcGIS Enterprise Portal / AGOL OAuth authentication and secured web maps. If `PORTAL_URL` and `PORTAL_CLIENT_ID` are set in `project.config`, it runs without questions.
 - **`npm run build`** (or `./build.sh [name]`): Generates an optimized production bundle in `build/`.
 - **`./build.sh upload-gc [public-url] [name]`** (or `build.bat upload-gc [public-url] [name]`): Builds, then uploads `build/<name>.js` to Google Cloud Storage with `gcloud`. If you do not give the URL, the script uses `GC_UPLOAD_URL` from `project.config`. The URL is `https://storage.googleapis.com/<bucket>/<path>` or `gs://<bucket>/<path>`. If it ends with `.js`, it is the file name. Otherwise it is a folder. The bucket must already allow public read.
@@ -208,16 +208,14 @@ The Web SDK compiles custom UI widgets, services, and commands into a loadable V
 - **Error Boundaries**: Isolate widget failures to avoid crashing the surrounding VertiGIS Studio Web shell.
 - **Custom Services & Commands**: Register app-wide singleton services and commands via `@vertigis/web/messaging`.
 
-### 2. Simultaneous Dual-Port Development Server
+### 2. Development Server
 Start the development server with automatic SAN SSL certificate validation:
 ```bash
 ./start.sh      # Linux / macOS
 start.bat       # Windows
 # or: npm start
 ```
-- **Dual-Port Accessibility**:
-  - Primary endpoint: `https://localtest.me:3001/main.js` (avoids ArcGIS Portal private network & CORS restrictions).
-  - Auxiliary bridge: `https://localhost:3000/main.js` (guarantees legacy app configuration compatibility).
+- Default endpoint: `https://localtest.me:3001/main.js` (avoids ArcGIS Portal private network & CORS restrictions). If `start.sh` / `start.bat` uses a different port, it shows the URL.
 - Pre-configured with CORS and Private Network Access (`Access-Control-Allow-Private-Network: true`) headers.
 
 ### 3. Registering Custom Web Extensions in VertiGIS Studio Web
@@ -225,7 +223,7 @@ To consume your custom extensions inside VertiGIS Studio Web applications:
 1. Open your target application in **VertiGIS Studio Web Designer**.
 2. Navigate to **App Settings** > **Custom Libraries**.
 3. Add your development URL:
-   - `https://localtest.me:3001/main.js` (or `https://localhost:3000/main.js`)
+   - `https://localtest.me:3001/main.js` (use the port that the start script shows)
 4. Add the component to your application layout XML (`layout.xml`) or configuration (`app.json`).
 5. Reload the Designer app to view live hot-reloaded changes.
 

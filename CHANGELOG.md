@@ -35,6 +35,9 @@
 
 ### Changed
 
+-   Make `start.sh` and `start.bat` of new projects use the `PORT` environment variable. If that port is taken, they
+    stop with an error. Without `PORT`, they use 3001, or the first free port from 3000 up. Before, they stopped all
+    processes on ports 3000 and 3001. Now several projects can run side by side. `npm start` also uses `PORT`.
 -   Make the production gate in `build.sh`, `build.bat`, and `Dockerfile.build` of new projects also look for
     `oauth_callback` in `build/main.js`. Before, it looked only for `localtest.me`.
 -   In `src/tokens/ui.ts` of new projects, set `UI_TOKENS.control.buttonForeground` to `--emphasizedButtonForeground`,
