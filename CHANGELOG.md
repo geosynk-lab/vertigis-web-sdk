@@ -16,6 +16,8 @@
 
 ### Fixed
 
+-   Set `@vertigis/web-sdk` to `~3.1.8` in new projects. Before, it was `latest`. Version 3.2.0 cannot find
+    `@vertigis/react-ui`, so `npm run build` failed.
 -   Make `npm install` keep `node_modules/.bin/vertigis-web-sdk` in new projects. Before, `create` added the link
     `@geosynk/vertigis-web-sdk` to `@vertigis/web-sdk`. The next `npm install` removed this link as extraneous, and it
     also removed the shared `vertigis-web-sdk` bin. Then `npm run build` failed with `vertigis-web-sdk: not found`.
