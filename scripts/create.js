@@ -200,7 +200,7 @@ if (fs.existsSync(pkgPath)) {
         pkg.dependencies["@emotion/styled"] = "^11.11.0";
 
         pkg.devDependencies = pkg.devDependencies || {};
-        pkg.devDependencies["@vertigis/web-sdk"] = "latest";
+        pkg.devDependencies["@vertigis/web-sdk"] = "~3.1.8";
         pkg.devDependencies["@vertigis/web"] = "^5.42.0";
 
         pkg.scripts = pkg.scripts || {};
